@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Mentor - Play and Learn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a9b7c6;
+            margin-bottom: 15px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .chess-section {
+            flex: 1;
+            min-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .analysis-section {
+            flex: 1;
+            min-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #e94560;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.2rem;
+        }
+
+        #board {
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            border: 2px solid #0f3460;
+            border-radius: 5px;
+        }
+
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .square:hover {
+            opacity: 0.9;
+        }
+
+        .white {
+            background-color: #f0d9b5;
+        }
+
+        .black {
+            background-color: #b58863;
+        }
+
+        .selected {
+            background-color: rgba(79, 70, 229, 0.6) !important;
+        }
+
+        .possible-move::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(79, 70, 229, 0.4);
+            border-radius: 50%;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #0f3460;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: #e94560;
+        }
+
+        .btn-primary:hover {
+            background: #c53d54;
+        }
+
+        .move-history {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .history-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #a9b7c6;
+        }
+
+        .moves {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .move-number {
+            color: #e94560;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .analysis-content {
+            flex: 1;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow-y: auto;
+        }
+
+        .analysis-card {
+            background: rgba(10, 25, 47, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e94560;
+        }
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #a9b7c6;
+        }
+
+        .best-move {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #4ade80;
+            margin: 10px 0;
+        }
+
+        .explanation {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        .follow-up {
+            background: rgba(79, 70, 229, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .follow-up-title {
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 5px;
+        }
+
+        .evaluation {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .eval-bar {
+            flex: 1;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .eval-fill {
+            height: 100%;
+            background: #4ade80;
+            width: 50%;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            width: 100%;
+        }
+
+        .white-turn {
+            color: #a9b7c6;
+        }
+
+        .black-turn {
+            color: #a9b7c6;
+        }
+
+        .check {
+            color: #e94560;
+        }
+
+        .thinking-process {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 8px;
+        }
+
+        .thinking-title {
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 5px;
+        }
+
+        .black-piece {
+            color: #000;
+            font-weight: bold;
+        }
+
+        .white-piece {
+            color: #fff;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 850px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .chess-section, .analysis-section {
+                min-width: 100%;
+            }
+
+            #board {
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            #board {
+                width: 300px;
+                height: 300px;
+            }
+
+            .square {
+                font-size: 30px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1><i class="fas fa-chess-knight"></i> Chess Mentor</h1>
+        <p class="subtitle">Play chess with AI guidance and learn strategy</p>
+    </header>
+
+    <div class="main-content">
+        <div class="chess-section">
+            <h2 class="section-title"><i class="fas fa-chess-board"></i> Chess Board</h2>
+            <div id="board"></div>
+
+            <div class="status white-turn" id="status">White's turn to move</div>
+
+            <div class="controls">
+                <button class="btn" id="newGameBtn"><i class="fas fa-plus-circle"></i> New Game</button>
+                <button class="btn" id="flipBoardBtn"><i class="fas fa-sync-alt"></i> Flip Board</button>
+                <button class="btn btn-primary" id="suggestMoveBtn"><i class="fas fa-lightbulb"></i> Suggest Move</button>
+                <button class="btn" id="undoMoveBtn"><i class="fas fa-undo"></i> Undo Move</button>
+            </div>
+
+            <div class="move-history">
+                <div class="history-title">Move History</div>
+                <div class="moves" id="moveHistory"></div>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Move Analysis</h2>
+            <div class="analysis-content" id="analysisContent">
+                <div class="analysis-card">
+                    <div class="analysis-header">
+                        <span>Current Position</span>
+                        <span>Evaluation: +0.5</span>
+                    </div>
+                    <div class="best-move">Suggested: e2-e4</div>
+                    <div class="explanation">
+                        This move controls the center, frees your bishop and queen, and follows classical opening principles.
+                    </div>
+                    <div class="thinking-process">
+                        <div class="thinking-title">How to think about this position:</div>
+                        <ul>
+                            <li>Control the center with pawns</li>
+                            <li>Develop your pieces toward the center</li>
+                            <li>Prepare to castle your king to safety</li>
+                        </ul>
+                    </div>
+                    <div class="follow-up">
+                        <div class="follow-up-title">If opponent plays e7-e5:</div>
+                        You can respond with Ng1-f3, developing a knight to attack the e5 pawn.
+                    </div>
+                    <div class="follow-up">
+                        <div class="follow-up-title">If opponent plays c7-c5:</div>
+                        You can respond with Nb1-c3, preparing to control the center with d2-d4.
+                    </div>
+                    <div class="evaluation">
+                        <span>White Advantage</span>
+                        <div class="eval-bar">
+                            <div class="eval-fill" style="width: 55%"></div>
+                        </div>
+                        <span>+0.5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" id="hintModeBtn"><i class="fas fa-question-circle"></i> Toggle Hint Mode</button>
+                <button class="btn" id="explainMoreBtn"><i class="fas fa-info-circle"></i> Explain More</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize chess game
+        const game = new Chess();
+        const statusEl = document.getElementById('status');
+        const moveHistoryEl = document.getElementById('moveHistory');
+        const analysisContentEl = document.getElementById('analysisContent');
+        const boardEl = document.getElementById('board');
+
+        // Unicode characters for chess pieces
+        const pieceChars = {
+            'wK': '♔', 'wQ': '♕', 'wR': '♖', 'wB': '♗', 'wN': '♘', 'wP': '♙',
+            'bK': '♚', 'bQ': '♛', 'bR': '♜', 'bB': '♝', 'bN': '♞', 'bP': '♟'
+        };
+
+        let selectedSquare = null;
+        let possibleMoves = [];
+        let isFlipped = false;
+
+        // Initialize the chess board
+        function initBoard() {
+            boardEl.innerHTML = '';
+
+            for (let i = 0; i < 64; i++) {
+                const square = document.createElement('div');
+                let row, col;
+
+                if (isFlipped) {
+                    row = 7 - Math.floor(i / 8);
+                    col = 7 - (i % 8);
+                } else {
+                    row = Math.floor(i / 8);
+                    col = i % 8;
+                }
+
+                // Determine square color
+                const isWhiteSquare = (row + col) % 2 === 0;
+                square.classList.add('square', isWhiteSquare ? 'white' : 'black');
+
+                // Set data attributes for position
+                const file = String.fromCharCode(97 + col);
+                const rank = 8 - row;
+                square.dataset.square = file + rank;
+                square.dataset.row = row;
+                square.dataset.col = col;
+
+                // Add piece if exists
+                const piece = game.get(square.dataset.square);
+                if (piece) {
+                    const pieceElement = document.createElement('div');
+                    pieceElement.innerHTML = pieceChars[piece.color + piece.type.toUpperCase()];
+                    pieceElement.classList.add(piece.color === 'w' ? 'white-piece' : 'black-piece');
+                    square.appendChild(pieceElement);
+                }
+
+                // Add click event
+                square.addEventListener('click', function() {
+                    handleSquareClick(this.dataset.square);
+                });
+
+                boardEl.appendChild(square);
+            }
+
+            highlightPossibleMoves();
+        }
+
+        // Handle square click
+        function handleSquareClick(squareId) {
+            const piece = game.get(squareId);
+
+            // If no square selected yet, select this square if it has a piece of current player's color
+            if (!selectedSquare) {
+                if (piece && piece.color === game.turn()) {
+                    selectedSquare = squareId;
+
+                    // Show possible moves
+                    possibleMoves = game.moves({
+                        square: squareId,
+                        verbose: true
+                    });
+
+                    highlightPossibleMoves();
+                }
+            }
+            // If square already selected, try to move
+            else {
+                // Check if this is a valid move
+                const move = possibleMoves.find(m => m.to === squareId);
+
+                if (move) {
+                    // Make the move
+                    game.move(move);
+
+                    // Reset selection
+                    selectedSquare = null;
+                    possibleMoves = [];
+
+                    // Update UI
+                    updateUI();
+
+                    // Make AI move after a short delay
+                    setTimeout(makeAIMove, 500);
+                } else {
+                    // Reset selection
+                    clearSelection();
+
+                    // If clicked on another piece of same color, select it
+                    if (piece && piece.color === game.turn()) {
+                        selectedSquare = squareId;
+
+                        // Show possible moves
+                        possibleMoves = game.moves({
+                            square: squareId,
+                            verbose: true
+                        });
+
+                        highlightPossibleMoves();
+                    }
+                }
+            }
+        }
+
+        // Clear selection
+        function clearSelection() {
+            selectedSquare = null;
+            possibleMoves = [];
+            highlightPossibleMoves();
+        }
+
+        // Highlight possible moves
+        function highlightPossibleMoves() {
+            // Remove all highlights first
+            const squares = document.querySelectorAll('.square');
+            squares.forEach(sq => {
+                sq.classList.remove('selected', 'possible-move');
+            });
+
+            // Highlight selected square
+            if (selectedSquare) {
+                const selectedEl = document.querySelector(`.square[data-square="${selectedSquare}"]`);
+                if (selectedEl) selectedEl.classList.add('selected');
+            }
+
+            // Add highlights for possible moves
+            possibleMoves.forEach(move => {
+                const square = document.querySelector(`.square[data-square="${move.to}"]`);
+                if (square) {
+                    square.classList.add('possible-move');
+                }
+            });
+        }
+
+        // Update the UI based on the current game state
+        function updateUI() {
+            initBoard();
+            updateStatus();
+            updateMoveHistory();
+            updateAnalysis();
+        }
+
+        // Update the status display
+        function updateStatus() {
+            let status = '';
+
+            let moveColor = game.turn() === 'w' ? 'White' : 'Black';
+            status = `${moveColor}'s turn`;
+
+            if (game.in_check()) {
+                status += `, ${moveColor} is in check`;
+                statusEl.classList.add('check');
+            } else {
+                statusEl.classList.remove('check');
+            }
+
+            if (game.in_checkmate()) {
+                status = `Checkmate! ${moveColor} loses`;
+                statusEl.classList.add('check');
+            } else if (game.in_draw()) {
+                status = 'Draw!';
+            } else if (game.in_stalemate()) {
+                status = 'Stalemate!';
+            } else if (game.in_threefold_repetition()) {
+                status = 'Draw by threefold repetition!';
+            } else if (game.insufficient_material()) {
+                status = 'Draw by insufficient material!';
+            }
+
+            statusEl.textContent = status;
+            statusEl.className = 'status ' + (game.turn() === 'w' ? 'white-turn' : 'black-turn');
+        }
+
+        // Update the move history display
+        function updateMoveHistory() {
+            moveHistoryEl.innerHTML = '';
+            const moves = game.history();
+
+            for (let i = 0; i < moves.length; i += 2) {
+                const moveNumber = i/2 + 1;
+                const whiteMove = moves[i] || '';
+                const blackMove = moves[i+1] || '';
+
+                const moveElement = document.createElement('div');
+                moveElement.innerHTML = `
+                        <span class="move-number">${moveNumber}.</span>
+                        <span>${whiteMove}</span>
+                        <span>${blackMove}</span>
+                    `;
+
+                moveHistoryEl.appendChild(moveElement);
+            }
+
+            // Scroll to bottom
+            moveHistoryEl.scrollTop = moveHistoryEl.scrollHeight;
+        }
+
+        // Update the analysis display
+        function updateAnalysis() {
+            // This would be replaced with actual analysis from a chess engine
+            analysisContentEl.innerHTML = `
+                    <div class="analysis-card">
+                        <div class="analysis-header">
+                            <span>Current Position</span>
+                            <span>Evaluation: ${game.turn() === 'w' ? '+0.3' : '-0.3'}</span>
+                        </div>
+                        <div class="best-move">Suggested: ${getSuggestedMove()}</div>
+                        <div class="explanation">
+                            ${getMoveExplanation()}
+                        </div>
+                        <div class="thinking-process">
+                            <div class="thinking-title">How to think about this position:</div>
+                            ${getThinkingProcess()}
+                        </div>
+                        <div class="follow-up">
+                            <div class="follow-up-title">If opponent plays ${getOpponentResponse()}:</div>
+                            ${getFollowUpAdvice()}
+                        </div>
+                        <div class="evaluation">
+                            <span>${game.turn() === 'w' ? 'White' : 'Black'} Advantage</span>
+                            <div class="eval-bar">
+                                <div class="eval-fill" style="width: ${game.turn() === 'w' ? '55%' : '45%'}"></div>
+                            </div>
+                            <span>${game.turn() === 'w' ? '+0.3' : '-0.3'}</span>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // Mock function to get a suggested move
+        function getSuggestedMove() {
+            const moves = game.moves({verbose: true});
+            if (moves.length === 0) return 'No moves available';
+
+            // Prefer captures and checks
+            const captures = moves.filter(move => move.captured);
+            const checks = moves.filter(move => move.san.includes('+'));
+
+            if (captures.length > 0) {
+                const move = captures[Math.floor(Math.random() * captures.length)];
+                return `${move.from}-${move.to}`;
+            }
+
+            if (checks.length > 0) {
+                const move = checks[Math.floor(Math.random() * checks.length)];
+                return `${move.from}-${move.to}`;
+            }
+
+            // Otherwise return a random move
+            const move = moves[Math.floor(Math.random() * moves.length)];
+            return `${move.from}-${move.to}`;
+        }
+
+        // Mock function to get move explanation
+        function getMoveExplanation() {
+            const explanations = [
+                "This move develops a piece and controls the center.",
+                "This move prepares to castle and improves king safety.",
+                "This move creates a threat that your opponent must respond to.",
+                "This move improves your piece coordination and creates tactical opportunities.",
+                "This move challenges your opponent's central control and opens lines for your pieces.",
+                "This move defends a key square and prepares for a counterattack.",
+                "This move connects your rooks and completes development."
+            ];
+
+            return explanations[Math.floor(Math.random() * explanations.length)];
+        }
+
+        // Mock function to get thinking process
+        function getThinkingProcess() {
+            const processes = [
+                "<ul><li>Control the center with pawns</li><li>Develop your pieces toward the center</li><li>Prepare to castle your king to safety</li></ul>",
+                "<ul><li>Look for pieces that aren't active</li><li>Find ways to improve their positions</li><li>Consider your opponent's threats</li></ul>",
+                "<ul><li>Identify weaknesses in your opponent's position</li><li>Plan how to attack those weaknesses</li><li>Coordinate your pieces for the attack</li></ul>",
+                "<ul><li>Evaluate the safety of both kings</li><li>Consider pawn structure and potential breaks</li><li>Look for tactical opportunities</li></ul>"
+            ];
+
+            return processes[Math.floor(Math.random() * processes.length)];
+        }
+
+        // Mock function to get opponent response
+        function getOpponentResponse() {
+            const responses = [
+                "e7-e5", "d7-d5", "Ng8-f6", "Bf8-b4", "c7-c5", "Qd8-e7", "f7-f6"
+            ];
+
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // Mock function to get follow-up advice
+        function getFollowUpAdvice() {
+            const advice = [
+                "You can respond with Bf1-c4, developing your bishop to an active square and putting pressure on f7.",
+                "Consider playing d2-d4, challenging the center and opening lines for your pieces.",
+                "You can castle kingside to secure your king and connect your rooks.",
+                "Consider playing Nb1-c3, developing your knight and supporting the center.",
+                "You can play Qd1-e2, connecting your rooks and preparing to double rooks on the e-file."
+            ];
+
+            return advice[Math.floor(Math.random() * advice.length)];
+        }
+
+        // Make an AI move
+        function makeAIMove() {
+            if (game.game_over()) return;
+
+            // Simple AI: choose a random move
+            const moves = game.moves();
+            if (moves.length === 0) return;
+
+            const move = moves[Math.floor(Math.random() * moves.length)];
+            game.move(move);
+            updateUI();
+        }
+
+        // Set up event listeners for buttons
+        document.getElementById('newGameBtn').addEventListener('click', function() {
+            game.reset();
+            selectedSquare = null;
+            possibleMoves = [];
+            updateUI();
+        });
+
+        document.getElementById('flipBoardBtn').addEventListener('click', function() {
+            isFlipped = !isFlipped;
+            updateUI();
+        });
+
+        document.getElementById('suggestMoveBtn').addEventListener('click', function() {
+            updateAnalysis();
+        });
+
+        document.getElementById('undoMoveBtn').addEventListener('click', function() {
+            if (game.history().length >= 2) {
+                game.undo();
+                game.undo(); // Undo both player and AI move
+                selectedSquare = null;
+                possibleMoves = [];
+                updateUI();
+            }
+        });
+
+        document.getElementById('hintModeBtn').addEventListener('click', function() {
+            alert('Hint mode toggled! In a full implementation, this would highlight suggested moves on the board.');
+        });
+
+        document.getElementById('explainMoreBtn').addEventListener('click', function() {
+            updateAnalysis();
+        });
+
+        // Initialize the UI
+        initBoard();
+        updateUI();
+    });
+</script>
+</body>
+</html>
